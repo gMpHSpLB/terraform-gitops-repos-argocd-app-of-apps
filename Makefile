@@ -54,7 +54,7 @@ login-into-hcp-terraform: setup-terraform ## Run 'terraform login' to authorize 
 		' 	- It will Saves the API token to `~/.terraform.d/credentials.tfrc.json` '; \
 	printf '$(CYAN) %s $(RESET) \n' "Press ENTER to continue..."; \
 	read -r _
-	$(MAKE) -f Makefile_HCP_TR tf-login-cloud	
+	$(MAKE) -f Makefile_TR_ArgoCD tf-login-cloud	
 
 .PHONY: tf-workflow-with-hcp-terraform-as-remote-backend-for-state-init-plan-apply-verify-destroy
 tf-workflow-with-hcp-terraform-as-remote-backend-for-state-init-plan-apply-verify-destroy: login-into-hcp-terraform ## Run init, fmt, validate, and plan for the selected environment.
@@ -72,9 +72,9 @@ tf-workflow-with-hcp-terraform-as-remote-backend-for-state-init-plan-apply-verif
 .PHONY : phase-1-prepare-locally
 phase-1-prepare-locally: login-into-hcp-terraform
 	$(MAKE) -f Makefile_TR_ArgoCD verify-prereqs
-	$(MAKE) -f Makefile_TR_ArgoCD make tf-fmt
-	$(MAKE) -f Makefile_TR_ArgoCD make tf-init
-	$(MAKE) -f Makefile_TR_ArgoCD make tf-validate
+	$(MAKE) -f Makefile_TR_ArgoCD tf-fmt
+	$(MAKE) -f Makefile_TR_ArgoCD tf-init
+	$(MAKE) -f Makefile_TR_ArgoCD tf-validate
 
 
 # The local Terraform CLI submits the run to HCP Terraform. 

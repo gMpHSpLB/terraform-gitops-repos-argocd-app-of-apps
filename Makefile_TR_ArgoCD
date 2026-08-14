@@ -87,6 +87,28 @@ help:
 # --------------------------------------------------------------------
 # Terraform preparation
 # --------------------------------------------------------------------
+# Log in to HCP Terraform from CLI
+.PHONY: tf-login-cloud
+tf-login-cloud: ## Ensure HCP Terraform CLI auth; reuse existing token if present, otherwise run 'terraform login'.
+	@printf '$(CYAN)%s$(RESET)\n' "Ensuring Terraform CLI is authorized with HCP Terraform..."; \
+	if ! command -v terraform >/dev/null 2>&1; then \
+		printf '$(RED)%s$(RESET)\n' "terraform CLI not found in PATH. Run 'make tf-ensure-installed' first."; \
+		exit 1; \
+	fi; \
+	if [ -f "$$HOME/.terraform.d/credentials.tfrc.json" ]; then \
+		printf '$(GREEN)%s$(RESET)\n' "Existing HCP Terraform credentials found at $$HOME/.terraform.d/credentials.tfrc.json."; \
+		printf '$(CYAN)%s$(RESET)\n' "Terraform CLI is already authorized. Skipping 'terraform login'."; \
+	else \
+		printf '$(CYAN)%s$(RESET)\n' "No HCP Terraform credentials file found. Running 'terraform login'..."; \
+		terraform login; \
+		printf '$(CYAN)%s$(RESET)\n' "Re-checking for saved credentials in $$HOME/.terraform.d/credentials.tfrc.json..."; \
+		if [ -f "$$HOME/.terraform.d/credentials.tfrc.json" ]; then \
+			printf '$(GREEN)%s$(RESET)\n' "HCP Terraform token found. CLI is now authorized."; \
+		else \
+			printf '$(RED)%s$(RESET)\n' "Still no credentials.tfrc.json file found. Please check the 'terraform login' output."; \
+			exit 1; \
+		fi; \
+	fi
 
 .PHONY: tf-fmt tf-init tf-validate tf-plan
 
@@ -208,6 +230,8 @@ agent-check:
 	@echo "   valid certificate paths inside the Agent container."
 	@echo "6. The Kubernetes API endpoint must be reachable from the Agent."
 	@echo ""
+	@echo "Run thic command in separate terminal -> make -f Makefile_HCP_Agent_Setup tf-agent-workflow"
+	@echo "then Run -> make -f Makefile_HCP_Agent_Setup tf-agent-start"
 	@echo "Local Agent container status:"
 	@docker ps --filter "name=hcp-agent-minikube" \
 		--format 'table {{.Names}}\t{{.Status}}\t{{.Image}}' || true
